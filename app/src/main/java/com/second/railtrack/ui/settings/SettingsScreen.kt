@@ -39,7 +39,7 @@ import com.second.railtrack.ui.theme.AppThemeMode
 import com.second.railtrack.ui.theme.AppThemePalette
 import com.second.railtrack.ui.theme.AppThemeStyle
 import com.second.railtrack.ui.theme.AppTimeFormat
-import com.second.railtrack.ui.theme.PnrAccentSurface
+import com.second.railtrack.ui.theme.RailTrackAccentSurface
 import com.second.railtrack.ui.theme.ThemeSettings
 import com.second.railtrack.ui.theme.paletteColors
 import com.second.railtrack.ui.theme.ThemeText as Text
@@ -218,7 +218,7 @@ fun SettingsScreen(
                CURRENT PREFERENCES
             ----------------------------------------- */
 
-            PnrAccentSurface(
+            RailTrackAccentSurface(
                 modifier = Modifier.fillMaxWidth(),
                 backgroundColor = scheme.primaryContainer,
                 foregroundColor = scheme.onPrimaryContainer,
@@ -818,7 +818,7 @@ private fun ThemePreviewCard(
 ) {
     val scheme = MaterialTheme.colorScheme
 
-    PnrAccentSurface(
+    RailTrackAccentSurface(
         modifier = Modifier.fillMaxWidth(),
         backgroundColor = scheme.surfaceContainerLow,
         foregroundColor = scheme.onSurface,

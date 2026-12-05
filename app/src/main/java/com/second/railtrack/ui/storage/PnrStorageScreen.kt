@@ -34,8 +34,8 @@ import com.second.railtrack.ui.common.availableText
 import com.second.railtrack.ui.common.formatClockTime
 import com.second.railtrack.ui.common.formatJourneyDate
 
-import com.second.railtrack.ui.theme.LocalPnrTimeFormat
-import com.second.railtrack.ui.theme.PnrThemeCard
+import com.second.railtrack.ui.theme.LocalRailwayTimeFormat
+import com.second.railtrack.ui.theme.RailTrackCard
 import com.second.railtrack.ui.theme.ThemeText as Text
 
 import com.second.railtrack.ui.settings.BinRetentionSettings
@@ -232,7 +232,7 @@ internal fun PnrStorageScreen(
             ) {
                 item(key = "empty") {
 
-                    PnrThemeCard(
+                    RailTrackCard(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -561,7 +561,7 @@ private fun StoredPnrCard(
     }
 
     val timeFormat =
-        LocalPnrTimeFormat.current
+        LocalRailwayTimeFormat.current
 
     val expiry =
         if (
@@ -594,7 +594,7 @@ private fun StoredPnrCard(
         }
     }
 
-    PnrThemeCard(
+    RailTrackCard(
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(

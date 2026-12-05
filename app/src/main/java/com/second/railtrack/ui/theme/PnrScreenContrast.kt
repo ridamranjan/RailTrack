@@ -20,14 +20,14 @@ internal fun passengerBadgeColors(
         else -> 0xFFB42318.toInt()
     }
 
-    val background = blendPnrColor(
+    val background = blendThemeColor(
         surface,
         preferred,
         0.12
     )
 
     return PnrBadgeColors(
-        foreground = readablePnrForeground(
+        foreground = readableThemeForeground(
             preferred,
             listOf(listOf(background))
         ),
@@ -52,7 +52,7 @@ internal fun readablePnrControl(
     }
 
     fun ratio(color: Int) =
-        minimumPnrTextContrast(
+        minimumTextContrast(
             listOf(color),
             backgrounds
         )
@@ -73,7 +73,7 @@ internal fun readablePnrControl(
     }
 
     for (step in 1..20) {
-        val candidate = blendPnrColor(
+        val candidate = blendThemeColor(
             preferred,
             anchor,
             step / 20.0

@@ -31,7 +31,7 @@ import com.second.railtrack.data.railway.RawRailwayResult
 import com.second.railtrack.data.railway.RawRailwaySearch
 import com.second.railtrack.ui.common.formatClockTime
 import com.second.railtrack.ui.common.formatJourneyDate
-import com.second.railtrack.ui.theme.LocalPnrTimeFormat
+import com.second.railtrack.ui.theme.LocalRailwayTimeFormat
 import com.second.railtrack.ui.theme.ThemeText as Text
 import java.io.File
 import java.io.IOException
@@ -263,7 +263,7 @@ private fun JourneyTime(label: String, station: JourneyStation, modifier: Modifi
     val secondary = MaterialTheme.colorScheme.onSurfaceVariant
     Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(label, style = typography.labelMedium, color = secondary)
-        Text(formatClockTime(station.time, LocalPnrTimeFormat.current) ?: "—", style = typography.titleMedium)
+        Text(formatClockTime(station.time, LocalRailwayTimeFormat.current) ?: "—", style = typography.titleMedium)
         station.label?.let { Text(it, style = typography.bodySmall, color = secondary) }
     }
 }

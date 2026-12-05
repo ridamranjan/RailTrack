@@ -377,7 +377,7 @@ fun RailTrackTheme(
         systemDark
     )
 
-    val visual = pnrVisualKey(
+    val visual = themeVisualKey(
         settings,
         dark
     )
@@ -407,7 +407,7 @@ fun RailTrackTheme(
             activeScheme,
             visual
         ) {
-            PnrThemeColorCache(
+            RailTrackThemeColorCache(
                 activeScheme,
                 visual
             )
@@ -415,7 +415,7 @@ fun RailTrackTheme(
 
         CompositionLocalProvider(
             LocalPnrVisualSettings provides settings,
-            LocalPnrThemeColorCache provides cache,
+            LocalRailTrackThemeColorCache provides cache,
             LocalContentColor provides scheme.onBackground
         ) {
             Box(

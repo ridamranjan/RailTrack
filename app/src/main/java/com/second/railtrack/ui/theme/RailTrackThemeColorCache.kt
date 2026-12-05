@@ -12,7 +12,7 @@ internal data class PnrVisualKey(
     val dark: Boolean
 )
 
-internal fun pnrVisualKey(
+internal fun themeVisualKey(
     settings: ThemeSettings,
     dark: Boolean
 ) = PnrVisualKey(
@@ -23,7 +23,7 @@ internal fun pnrVisualKey(
 )
 
 /** One cache per active theme; only colors and color specifications are retained. */
-internal class PnrThemeColorCache(
+internal class RailTrackThemeColorCache(
     private val scheme: ColorScheme,
     private val visual: PnrVisualKey
 ) {
@@ -40,13 +40,13 @@ internal class PnrThemeColorCache(
     )
 
     private val text =
-        PnrBoundedCache<Color, List<Color>>(64)
+        BoundedCache<Color, List<Color>>(64)
 
     private val accents =
-        PnrBoundedCache<AccentKey, List<Color>>(64)
+        BoundedCache<AccentKey, List<Color>>(64)
 
     private val screens =
-        PnrBoundedCache<PnrScreenType, PnrScreenColors>(4)
+        BoundedCache<PnrScreenType, PnrScreenColors>(4)
 
     internal val textEntryCount: Int
         get() = text.size
@@ -78,7 +78,7 @@ internal class PnrThemeColorCache(
         accents.getOrCompute(
             AccentKey(base, foreground, strength)
         ) {
-            pnrAccentColors(
+            railTrackAccentColors(
                 base,
                 foreground,
                 settings,
@@ -101,7 +101,7 @@ internal class PnrThemeColorCache(
 }
 
 // No process-global cache. Unwrapped previews and nested themes can use direct calculations.
-internal val LocalPnrThemeColorCache =
-    compositionLocalOf<PnrThemeColorCache?> {
+internal val LocalRailTrackThemeColorCache =
+    compositionLocalOf<RailTrackThemeColorCache?> {
         null
     }

@@ -109,7 +109,7 @@ private fun cardBrushFor(
 }
 
 @Composable
-fun PnrThemeCard(
+fun RailTrackCard(
     modifier: Modifier = Modifier,
     tone: PnrCardTone = PnrCardTone.DEFAULT,
     enabled: Boolean = true,
@@ -170,7 +170,7 @@ fun PnrThemeCard(
 }
 
 @Composable
-fun PnrThemeIconButton(
+fun RailTrackIconButton(
     @DrawableRes iconRes: Int,
     contentDescription: String,
     onClick: () -> Unit,

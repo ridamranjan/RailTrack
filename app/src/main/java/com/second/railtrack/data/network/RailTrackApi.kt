@@ -1,5 +1,7 @@
 package com.second.railtrack.data.network
 
+import com.second.railtrack.BuildConfig
+import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URI
 import java.net.URLEncoder
@@ -8,15 +10,13 @@ import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private const val RAILTRACK_API_ORIGIN = "https://railtrack-api.ridamranjan67.workers.dev"
-
 internal data class RailTrackApiResponse(
     val statusCode: Int,
     val body: String,
     val retryAfterSeconds: Long?
 )
 
-internal class RailTrackApi(private val origin: String = RAILTRACK_API_ORIGIN) {
+internal class RailTrackApi(private val origin: String = BuildConfig.RAILTRACK_API_ORIGIN) {
     suspend fun health(): RailTrackApiResponse = request("health")
 
     suspend fun rawTrainInfo(number: String, refresh: Boolean): RailTrackApiResponse =
@@ -65,6 +65,8 @@ internal class RailTrackApi(private val origin: String = RAILTRACK_API_ORIGIN) {
         refresh: Boolean = false,
         vararg query: Pair<String, String>
     ): RailTrackApiResponse = withContext(Dispatchers.IO) {
+        if (origin.isBlank()) throw IOException("The RailTrack API origin is not configured for this build.")
+
         val parameters = query.joinToString("&") { (name, value) ->
             "$name=${URLEncoder.encode(value, Charsets.UTF_8.name())}"
         }

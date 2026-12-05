@@ -1,12 +1,16 @@
 # RailTrack
 
-RailTrack is an Android app for looking up Indian Railways stations and trains. It is built with Kotlin and Jetpack Compose.
+RailTrack is a Kotlin and Jetpack Compose app for searching and tracking Indian Railways trains.
+
+<img src="app/src/main/res/mipmap-xxxhdpi/ic_railtrack_round.webp" width="96" alt="RailTrack launcher logo">
 
 - Search stations by name or code and trains by name or number.
 - Select a suggestion to fill a search field, or swap the origin and destination.
 - Reuse up to five recent searches stored on the device.
+- Search for services between two stations or open a train to see its route, timetable, and available live information.
+- Use the bundled directory and previously cached railway responses when connectivity is limited.
 
-The app bundles an offline directory of 8,965 stations and 5,298 trains. **Show Trains** and **Search** currently show placeholder feedback.
+The bundled directory contains 8,965 stations and 5,298 trains. A configured backend supplies live and uncached results.
 
 ## Build and test
 
@@ -25,6 +29,22 @@ On macOS or Linux, use the Unix wrapper from the project root.
 ```
 
 The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
+
+## Configure the railway backend
+
+Set the HTTPS origin of your RailTrack Worker in the ignored root `local.properties`:
+
+```properties
+railtrack.apiOrigin=https://railtrack.example.com
+```
+
+CI can set `RAILTRACK_API_ORIGIN` as an environment variable. It takes precedence over the local property. The origin is included in the APK because the Android client needs it to reach the Worker. Keep all API tokens and upstream credentials in [Cloudflare Worker secrets](https://developers.cloudflare.com/workers/configuration/secrets/). Without an origin, the offline directory and existing cached results remain available.
+
+The [Worker guide](cloudflare/README.md) describes the bindings, credential handling, and backend tests.
+
+## Android startup branding
+
+`RailTrackActivity` installs Android's system splash with the adaptive launcher mark and navy background. The Compose splash uses [the railway illustration](app/src/main/res/drawable-nodpi/railtrack_splash_art.webp).
 
 ## Data and license
 

@@ -1,7 +1,7 @@
 package com.second.railtrack.ui.theme
 
 /** Small access-ordered cache, confined to its owning composition/thread. */
-internal class PnrBoundedCache<K, V : Any>(
+internal class BoundedCache<K, V : Any>(
     private val capacity: Int
 ) {
     init {

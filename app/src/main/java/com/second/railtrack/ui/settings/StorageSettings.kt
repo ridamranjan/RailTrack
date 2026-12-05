@@ -25,7 +25,7 @@ import com.second.railtrack.ui.common.pnrControlColor
 import com.second.railtrack.ui.state.PnrStorageState
 import com.second.railtrack.ui.state.StorageFeedbackKey
 import com.second.railtrack.ui.state.StorageSurface
-import com.second.railtrack.ui.theme.PnrThemeCard
+import com.second.railtrack.ui.theme.RailTrackCard
 import com.second.railtrack.ui.theme.ThemeText as Text
 
 /**
@@ -167,7 +167,7 @@ internal fun BinRetentionSettings(
             )
         ]
 
-    PnrThemeCard(Modifier.fillMaxWidth()) {
+    RailTrackCard(Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(16.dp),
 

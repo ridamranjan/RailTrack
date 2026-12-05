@@ -35,7 +35,7 @@ private fun luminance(
             0.0722 * linear(blue)
 
 /** Contrast of a foreground over an opaque sRGB background, including its alpha. */
-internal fun pnrContrastRatio(
+internal fun themeContrastRatio(
     foreground: Int,
     background: Int
 ): Double {
@@ -64,7 +64,7 @@ internal fun pnrContrastRatio(
 }
 
 /** Opaque sRGB interpolation, matching the channel space used for our gradient stops. */
-internal fun blendPnrColor(
+internal fun blendThemeColor(
     start: Int,
     end: Int,
     fraction: Double
@@ -90,7 +90,7 @@ internal fun blendPnrColor(
  * luminance over every interpolated stop, not only at the listed endpoints.
  * If the luminance ranges overlap, no contrast above 1:1 is established.
  */
-internal fun minimumPnrGradientContrast(
+internal fun minimumGradientContrast(
     foreground: List<Int>,
     background: List<Int>
 ): Double {
@@ -143,14 +143,14 @@ internal fun minimumPnrGradientContrast(
 }
 
 /** Separate surface ranges must not be combined into an invented gradient. */
-internal fun minimumPnrTextContrast(
+internal fun minimumTextContrast(
     foreground: List<Int>,
     backgrounds: List<List<Int>>
 ): Double {
     require(backgrounds.isNotEmpty())
 
     return backgrounds.minOf {
-        minimumPnrGradientContrast(
+        minimumGradientContrast(
             foreground,
             it
         )
@@ -158,7 +158,7 @@ internal fun minimumPnrTextContrast(
 }
 
 /** Retain the original color if no contrast-safe accent can be established. */
-internal fun safePnrGradientStop(
+internal fun safeGradientStop(
     base: Int,
     accent: Int,
     oppositeRanges: List<List<Int>>,
@@ -181,7 +181,7 @@ internal fun safePnrGradientStop(
     // Fixed grid and a monotone search: greater requested strength cannot
     // yield a weaker maximum safe blend than a smaller requested strength.
     fun candidate(step: Int) =
-        blendPnrColor(
+        blendThemeColor(
             base,
             accent,
             step / 1000.0
@@ -203,7 +203,7 @@ internal fun safePnrGradientStop(
             backgroundOverlayFraction > 0
         ) {
             originalStops + originalStops.map {
-                blendPnrColor(
+                blendThemeColor(
                     it,
                     overlay,
                     backgroundOverlayFraction
@@ -214,13 +214,13 @@ internal fun safePnrGradientStop(
         }
 
         val ratio = if (textGradient) {
-            minimumPnrTextContrast(
+            minimumTextContrast(
                 stops,
                 oppositeRanges
             )
         } else {
             oppositeRanges.minOf {
-                minimumPnrGradientContrast(
+                minimumGradientContrast(
                     it,
                     stops
                 )
@@ -256,7 +256,7 @@ internal fun safePnrGradientStop(
 }
 
 /** Adjust a known opaque text role only when a safe common color can be found. */
-internal fun readablePnrForeground(
+internal fun readableThemeForeground(
     foreground: Int,
     backgrounds: List<List<Int>>
 ): Int {
@@ -272,7 +272,7 @@ internal fun readablePnrForeground(
     }
 
     fun ratio(color: Int) =
-        minimumPnrTextContrast(
+        minimumTextContrast(
             listOf(color),
             backgrounds
         )
@@ -293,7 +293,7 @@ internal fun readablePnrForeground(
     }
 
     for (step in 1..20) {
-        val candidate = blendPnrColor(
+        val candidate = blendThemeColor(
             foreground,
             anchor,
             step / 20.0

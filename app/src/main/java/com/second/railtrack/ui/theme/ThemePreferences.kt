@@ -72,7 +72,7 @@ data class ThemeSettings(
     val timeFormat: AppTimeFormat = AppTimeFormat.HOUR_24
 )
 
-val LocalPnrTimeFormat = compositionLocalOf {
+val LocalRailwayTimeFormat = compositionLocalOf {
     AppTimeFormat.HOUR_24
 }
 

@@ -10,11 +10,11 @@
         parent="Theme.SplashScreen">
 
         <item name="windowSplashScreenBackground">
-            #1237C7
+            @color/railtrack_launch_background
         </item>
 
         <item name="windowSplashScreenAnimatedIcon">
-            @drawable/ic_launcher_foreground
+            @drawable/railtrack_logo
         </item>
 
         <item name="postSplashScreenTheme">

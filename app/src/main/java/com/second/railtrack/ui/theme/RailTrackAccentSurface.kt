@@ -19,7 +19,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 
 /** Shared by the accent brush and text contrast reference calculation. */
-internal fun pnrAccentColors(
+internal fun railTrackAccentColors(
     baseColor: Color,
     foregroundColor: Color,
     settings: ThemeSettings,
@@ -50,7 +50,7 @@ internal fun pnrAccentColors(
     } * strength.coerceIn(0f, 1.5f)
 
     fun stop(amount: Float): Color = Color(
-        safePnrGradientStop(
+        safeGradientStop(
             baseColor.toArgb(),
             accent.toArgb(),
             listOf(
@@ -71,7 +71,7 @@ internal fun pnrAccentColors(
 
 /** Solid in Simplified mode; conservative contrast-checked stops in Gradient mode. */
 @Composable
-fun pnrAccentBrush(
+fun railTrackAccentBrush(
     baseColor: Color,
     foregroundColor: Color,
     strength: Float = 1f
@@ -83,14 +83,14 @@ fun pnrAccentBrush(
         isSystemInDarkTheme()
     )
 
-    val visual = pnrVisualKey(
+    val visual = themeVisualKey(
         settings,
         dark
     )
 
     val scheme = MaterialTheme.colorScheme
 
-    val cache = LocalPnrThemeColorCache.current?.takeIf {
+    val cache = LocalRailTrackThemeColorCache.current?.takeIf {
         it.matches(scheme, visual)
     }
 
@@ -105,7 +105,7 @@ fun pnrAccentBrush(
             baseColor,
             foregroundColor,
             strength
-        ) ?: pnrAccentColors(
+        ) ?: railTrackAccentColors(
             baseColor,
             foregroundColor,
             settings,
@@ -126,7 +126,7 @@ fun pnrAccentBrush(
 
 /** Replaces an ordinary Surface only where a gradient accent is desired. */
 @Composable
-fun PnrAccentSurface(
+fun RailTrackAccentSurface(
     modifier: Modifier = Modifier,
     backgroundColor: Color,
     foregroundColor: Color,
@@ -135,7 +135,7 @@ fun PnrAccentSurface(
     strength: Float = 1f,
     content: @Composable () -> Unit
 ) {
-    val brush = pnrAccentBrush(
+    val brush = railTrackAccentBrush(
         baseColor = backgroundColor,
         foregroundColor = foregroundColor,
         strength = strength

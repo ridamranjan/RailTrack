@@ -1,6 +1,29 @@
+import java.net.URI
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+}
+
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.isFile) file.inputStream().use { load(it) }
+}
+val railTrackApiOrigin = providers.environmentVariable("RAILTRACK_API_ORIGIN")
+    .orElse(localProperties.getProperty("railtrack.apiOrigin", ""))
+    .get()
+    .trim()
+    .trimEnd('/')
+
+if (railTrackApiOrigin.isNotEmpty()) {
+    val origin = runCatching { URI(railTrackApiOrigin) }.getOrNull()
+    require(origin != null && origin.scheme == "https" && origin.host != null &&
+        origin.userInfo == null && origin.rawPath.isEmpty() &&
+        origin.rawQuery == null && origin.rawFragment == null
+    ) {
+        "RailTrack API origin must be an HTTPS origin with no credentials, path, query, or fragment."
+    }
 }
 
 android {
@@ -15,6 +38,7 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
+        buildConfigField("String", "RAILTRACK_API_ORIGIN", "\"$railTrackApiOrigin\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -32,6 +56,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
     buildFeatures {
+        buildConfig = true
         compose = true
     }
 }

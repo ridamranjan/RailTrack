@@ -34,7 +34,7 @@ internal fun pnrTextBackgroundGroups(
     c: ColorScheme,
     settings: ThemeSettings,
     dark: Boolean,
-    cache: PnrThemeColorCache? = null
+    cache: RailTrackThemeColorCache? = null
 ): List<List<Color>> {
     if (foreground.alpha != 1f) {
         return emptyList()
@@ -119,7 +119,7 @@ internal fun pnrTextBackgroundGroups(
                 background,
                 on,
                 1.5f
-            ) ?: pnrAccentColors(
+            ) ?: railTrackAccentColors(
                 background,
                 on,
                 settings,
@@ -150,7 +150,7 @@ internal fun pnrReadableTextColors(
     c: ColorScheme,
     settings: ThemeSettings,
     dark: Boolean,
-    cache: PnrThemeColorCache? = null
+    cache: RailTrackThemeColorCache? = null
 ): List<Color> {
     val backgrounds = pnrTextBackgroundGroups(
         foreground,
@@ -168,7 +168,7 @@ internal fun pnrReadableTextColors(
         range.map { it.toArgb() }
     }
 
-    val base = readablePnrForeground(
+    val base = readableThemeForeground(
         foreground.toArgb(),
         references
     )
@@ -177,7 +177,7 @@ internal fun pnrReadableTextColors(
         return listOf(Color(base))
     }
 
-    var middle = safePnrGradientStop(
+    var middle = safeGradientStop(
         base,
         c.primary.toArgb(),
         references,
@@ -190,13 +190,13 @@ internal fun pnrReadableTextColors(
             Color.Black.toArgb(),
             Color.White.toArgb()
         ).maxByOrNull {
-            minimumPnrTextContrast(
+            minimumTextContrast(
                 listOf(it),
                 references
             )
         }!!
 
-        middle = safePnrGradientStop(
+        middle = safeGradientStop(
             base,
             anchor,
             references,
@@ -264,12 +264,12 @@ fun ThemeText(
         else -> scheme.onBackground
     }
 
-    val visual = pnrVisualKey(
+    val visual = themeVisualKey(
         settings,
         dark
     )
 
-    val cache = LocalPnrThemeColorCache.current?.takeIf {
+    val cache = LocalRailTrackThemeColorCache.current?.takeIf {
         it.matches(scheme, visual)
     }
 

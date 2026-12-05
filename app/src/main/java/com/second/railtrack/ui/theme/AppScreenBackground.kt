@@ -186,12 +186,12 @@ fun AppScreenBackground(
         isSystemInDarkTheme()
     )
 
-    val visual = pnrVisualKey(
+    val visual = themeVisualKey(
         settings,
         dark
     )
 
-    val cache = LocalPnrThemeColorCache.current?.takeIf {
+    val cache = LocalRailTrackThemeColorCache.current?.takeIf {
         it.matches(scheme, visual)
     }
 

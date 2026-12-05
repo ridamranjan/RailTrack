@@ -53,14 +53,14 @@ import com.second.railtrack.ui.common.formatDistanceKm
 import com.second.railtrack.ui.common.farePresentation
 import com.second.railtrack.ui.common.formatLastChecked
 import com.second.railtrack.ui.common.pnrControlColor
-import com.second.railtrack.ui.theme.LocalPnrTimeFormat
+import com.second.railtrack.ui.theme.LocalRailwayTimeFormat
 import com.second.railtrack.ui.theme.LocalPnrVisualSettings
-import com.second.railtrack.ui.theme.PnrAccentSurface
+import com.second.railtrack.ui.theme.RailTrackAccentSurface
 import com.second.railtrack.ui.theme.RailTrackTheme
 import com.second.railtrack.ui.theme.PnrBadgeColors
 import com.second.railtrack.ui.theme.isDarkAppearance
 import com.second.railtrack.ui.theme.passengerBadgeColors
-import com.second.railtrack.ui.theme.pnrAccentColors
+import com.second.railtrack.ui.theme.railTrackAccentColors
 import com.second.railtrack.ui.theme.ThemeText as Text
 import java.time.Clock
 
@@ -318,7 +318,7 @@ private fun TrainSummaryCard(
     )
 
     val accentStops = remember(scheme, settings, dark) {
-        pnrAccentColors(
+        railTrackAccentColors(
             baseColor = scheme.primaryContainer,
             foregroundColor = scheme.onPrimaryContainer,
             settings = settings,
@@ -340,7 +340,7 @@ private fun TrainSummaryCard(
         )
     }
 
-    PnrAccentSurface(
+    RailTrackAccentSurface(
         modifier = Modifier.fillMaxWidth(),
         backgroundColor = scheme.primaryContainer,
         foregroundColor = scheme.onPrimaryContainer,
@@ -1143,9 +1143,9 @@ private fun PrimaryFare(
 @Composable
 private fun LastUpdateCard(lastCheckedAtMillis: Long, checkedByRailKit: Boolean) {
     val scheme = MaterialTheme.colorScheme
-    val timeFormat = LocalPnrTimeFormat.current
+    val timeFormat = LocalRailwayTimeFormat.current
 
-    PnrAccentSurface(
+    RailTrackAccentSurface(
         modifier = Modifier.fillMaxWidth(),
         backgroundColor = scheme.tertiaryContainer,
         foregroundColor = scheme.onTertiaryContainer,

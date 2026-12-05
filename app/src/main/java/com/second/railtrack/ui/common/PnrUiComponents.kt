@@ -16,7 +16,7 @@ import com.second.railtrack.domain.model.ReservationCode
 import com.second.railtrack.domain.model.parseReservation
 import com.second.railtrack.domain.model.StatusCategory
 import com.second.railtrack.domain.model.statusCategoryOf
-import com.second.railtrack.ui.theme.LocalPnrTimeFormat
+import com.second.railtrack.ui.theme.LocalRailwayTimeFormat
 import com.second.railtrack.ui.theme.ThemeText as Text
 
 import java.time.LocalDate
@@ -72,7 +72,7 @@ fun JourneyTimeline(
     modifier: Modifier = Modifier,
     compact: Boolean = false
 ) {
-    val format = LocalPnrTimeFormat.current
+    val format = LocalRailwayTimeFormat.current
 
     val departure = formatClockTime(
         departureTime,

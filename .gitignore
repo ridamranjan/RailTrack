@@ -19,6 +19,16 @@ local.properties
 keystore.properties
 signing.properties
 
+# Cloudflare secrets, local bindings, and Wrangler state
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+.wrangler/
+wrangler.local.toml
+wrangler.local.json
+wrangler.local.jsonc
+
 # Operating system files
 .DS_Store
 Thumbs.db

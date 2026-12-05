@@ -15,7 +15,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.second.railtrack.R
-import com.second.railtrack.ui.theme.PnrAccentSurface
+import com.second.railtrack.ui.theme.RailTrackAccentSurface
 import com.second.railtrack.ui.theme.RailTrackTheme
 import com.second.railtrack.ui.theme.ThemeText as Text
 import kotlinx.coroutines.launch
@@ -76,7 +76,7 @@ private fun HomeHeader() {
             ),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        PnrAccentSurface(
+        RailTrackAccentSurface(
             modifier = Modifier.fillMaxWidth(),
             backgroundColor = scheme.primaryContainer,
             foregroundColor = scheme.onPrimaryContainer,
@@ -128,7 +128,7 @@ private fun HomeBottomBar(onSettingsClick: () -> Unit) {
 private fun HomeSettingsButton(onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
 
-    PnrAccentSurface(
+    RailTrackAccentSurface(
         modifier = Modifier.size(48.dp),
         backgroundColor = scheme.secondaryContainer,
         foregroundColor = scheme.onSecondaryContainer,

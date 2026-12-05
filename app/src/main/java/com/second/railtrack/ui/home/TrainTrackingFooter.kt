@@ -41,7 +41,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.second.railtrack.R
 import com.second.railtrack.ui.common.formatClockTime
-import com.second.railtrack.ui.theme.LocalPnrTimeFormat
+import com.second.railtrack.ui.theme.LocalRailwayTimeFormat
 import com.second.railtrack.ui.theme.ThemeText as Text
 import java.text.NumberFormat
 import java.time.Instant
@@ -266,7 +266,7 @@ private fun TrackingProgressContent(train: RailwaySearchResult.Train, modifier: 
 private fun ArrivalPartition(heading: String, arrival: TrackingArrival?, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val typography = MaterialTheme.typography
-    val timeFormat = LocalPnrTimeFormat.current
+    val timeFormat = LocalRailwayTimeFormat.current
     val distance = arrival?.remainingKm?.let {
         "${NumberFormat.getIntegerInstance().format(it)} km left"
     }

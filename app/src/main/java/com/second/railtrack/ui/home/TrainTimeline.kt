@@ -34,7 +34,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.second.railtrack.ui.common.formatClockTime
 import com.second.railtrack.ui.theme.AppTimeFormat
-import com.second.railtrack.ui.theme.LocalPnrTimeFormat
+import com.second.railtrack.ui.theme.LocalRailwayTimeFormat
 import com.second.railtrack.ui.theme.ThemeText as Text
 import java.time.LocalDate
 
@@ -182,7 +182,7 @@ internal fun TrainTimeline(
 
 @Composable
 private fun StopTimingDetails(title: String, timing: TimelineTime, modifier: Modifier) {
-    val format = LocalPnrTimeFormat.current
+    val format = LocalRailwayTimeFormat.current
     fun label(value: String?) = formatClockTime(value?.timelineClockText(), format) ?: "—"
     Column(modifier, verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Text(title, style = MaterialTheme.typography.titleSmall)
@@ -263,7 +263,7 @@ private fun TimelineStationRow(
 ) {
     val colors = MaterialTheme.colorScheme
     val typography = MaterialTheme.typography
-    val timeFormat = LocalPnrTimeFormat.current
+    val timeFormat = LocalRailwayTimeFormat.current
     val secondary = colors.onSurfaceVariant
     val rowColor = progress.rowColor()
     Row(

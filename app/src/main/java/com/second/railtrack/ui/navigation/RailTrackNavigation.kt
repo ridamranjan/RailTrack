@@ -53,7 +53,7 @@ internal object Routes {
 }
 
 @Composable
-fun AppNavigation(
+fun RailTrackNavigation(
     themeSettings: ThemeSettings,
     onThemeModeSelected: (AppThemeMode) -> Unit,
     onThemePaletteSelected: (AppThemePalette) -> Unit,

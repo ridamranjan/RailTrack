@@ -1,16 +1,24 @@
 package com.second.railtrack.ui.navigation
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.second.railtrack.domain.model.PnrInfo
 import com.second.railtrack.ui.details.DetailsScreen
 import com.second.railtrack.ui.home.HomeScreen
+import com.second.railtrack.ui.home.SearchResultsScreen
 import com.second.railtrack.ui.legal.PoliciesScreen
 import com.second.railtrack.ui.settings.SettingsScreen
 import com.second.railtrack.ui.settings.StorageSettingsActions
@@ -24,7 +32,9 @@ import com.second.railtrack.ui.theme.AppThemePalette
 import com.second.railtrack.ui.theme.AppThemeStyle
 import com.second.railtrack.ui.theme.AppTimeFormat
 import com.second.railtrack.ui.theme.PnrScreenType
+import com.second.railtrack.ui.theme.RailTrackTheme
 import com.second.railtrack.ui.theme.ThemeSettings
+import com.second.railtrack.ui.theme.isDarkAppearance
 
 internal object Routes {
     const val HOME = "home"
@@ -34,8 +44,12 @@ internal object Routes {
     const val BIN = "bin"
     const val DETAILS_ARG = "pnr"
     const val DETAILS = "details/{$DETAILS_ARG}"
+    const val TRAIN_RESULTS = "search/train/{number}"
+    const val STATION_RESULTS = "search/between/{from}/{to}"
 
     fun details(pnr: String): String = "details/${android.net.Uri.encode(pnr)}"
+    fun trainResults(number: String): String = "search/train/$number"
+    fun stationResults(from: String, to: String): String = "search/between/$from/$to"
 }
 
 @Composable
@@ -50,6 +64,21 @@ fun AppNavigation(
 ) {
     val navController = rememberNavController()
     val goBack: () -> Unit = { navController.popBackStack() }
+    val openTrain: (String) -> Unit = { number ->
+        navController.navigate(Routes.trainResults(number)) { launchSingleTop = true }
+    }
+    val entry by navController.currentBackStackEntryAsState()
+    val lightBars = entry?.destination?.route != Routes.TRAIN_RESULTS &&
+        !isDarkAppearance(themeSettings.mode, isSystemInDarkTheme())
+    val window = LocalActivity.current?.window
+    val view = LocalView.current
+    SideEffect {
+        window?.let {
+            val controller = WindowCompat.getInsetsController(it, view)
+            controller.isAppearanceLightStatusBars = lightBars
+            controller.isAppearanceLightNavigationBars = lightBars
+        }
+    }
 
     NavHost(
         navController = navController,
@@ -64,8 +93,29 @@ fun AppNavigation(
         composable(Routes.HOME) {
             AppScreenBackground(screen = PnrScreenType.HOME) {
                 HomeScreen(
-                    onSettingsClick = { navController.navigate(Routes.SETTINGS) }
+                    onSettingsClick = { navController.navigate(Routes.SETTINGS) },
+                    onTrainSearch = openTrain,
+                    onStationSearch = { from, to ->
+                        navController.navigate(Routes.stationResults(from, to)) { launchSingleTop = true }
+                    }
                 )
+            }
+        }
+
+        composable(Routes.TRAIN_RESULTS) { entry ->
+            val number = requireNotNull(entry.arguments?.getString("number"))
+            RailTrackTheme(themeSettings.copy(mode = AppThemeMode.AMOLED, style = AppThemeStyle.SIMPLIFIED)) {
+                SearchResultsScreen("Train $number", onBack = goBack, trainNumber = number) { railway -> railway.train(number) }
+            }
+        }
+
+        composable(Routes.STATION_RESULTS) { entry ->
+            val from = requireNotNull(entry.arguments?.getString("from"))
+            val to = requireNotNull(entry.arguments?.getString("to"))
+            AppScreenBackground(screen = PnrScreenType.HOME) {
+                SearchResultsScreen("$from → $to", onBack = goBack, onTrainSelected = openTrain) { railway ->
+                    railway.between(from, to)
+                }
             }
         }
 

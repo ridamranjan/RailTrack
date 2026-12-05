@@ -13,21 +13,16 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 
-import androidx.compose.foundation.isSystemInDarkTheme
-
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import androidx.core.view.WindowCompat
 
 import com.second.railtrack.ui.navigation.AppNavigation
 
 import com.second.railtrack.ui.theme.LocalPnrTimeFormat
 import com.second.railtrack.ui.theme.RailTrackTheme
 import com.second.railtrack.ui.theme.ThemePreferences
-import com.second.railtrack.ui.theme.isDarkAppearance
 
 class MainActivity : ComponentActivity() {
 
@@ -105,39 +100,6 @@ class MainActivity : ComponentActivity() {
 
             val settings =
                 themePreferences.settings
-
-            val systemDark =
-                isSystemInDarkTheme()
-
-            val darkAppearance = isDarkAppearance(
-                mode = settings.mode,
-                systemDark = systemDark
-            )
-
-            /* =============================================
-               SYSTEM BAR ICON CONTRAST
-
-               Dark appearance:
-               light status-bar icons
-
-               Light appearance:
-               dark status-bar icons
-            ============================================= */
-
-            SideEffect {
-
-                val controller =
-                    WindowCompat.getInsetsController(
-                        window,
-                        window.decorView
-                    )
-
-                controller.isAppearanceLightStatusBars =
-                    !darkAppearance
-
-                controller.isAppearanceLightNavigationBars =
-                    !darkAppearance
-            }
 
             /* =============================================
                THEME / TIME FORMAT PROVIDERS

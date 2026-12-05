@@ -6,6 +6,7 @@ const IST_DATE = new Intl.DateTimeFormat("en-CA", {
   timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit"
 });
 const STATION_CODE = /^[A-Z0-9]{1,8}$/;
+const LIVE_REFRESH_INTERVAL_MS = 60_000;
 const CLAIM = `
   INSERT INTO tracking_cache (cache_key, next_attempt_ms, lease_token)
   VALUES (?, ?, ?)
@@ -50,15 +51,18 @@ function supportedOriginDate(date, now) {
 }
 
 export async function handleRawSearch(request, env) {
-  const target = rawTarget(new URL(request.url));
+  const url = new URL(request.url);
+  const target = rawTarget(url);
   if (!target) return errorResponse("Invalid train, station pair, or date.", 400);
   if (request.method !== "GET" && request.method !== "POST") {
     return errorResponse("Use GET or POST.", 405);
   }
   const { kind, value, other } = target;
   const archive = env.TRAIN_MAP_DB;
+  const refresh = kind === "live" && request.method === "POST" && url.searchParams.get("refresh") === "1";
+  const canReuse = row => row !== null && (!refresh || Date.now() - row.fetched_at_ms < LIVE_REFRESH_INTERVAL_MS);
   const cached = await cachedTrainResponse(archive, kind, value, other);
-  if (cached !== null) return rawResponse(cached);
+  if (canReuse(cached)) return rawResponse(cached.raw_response);
   if (request.method === "GET") return errorResponse("No saved RailKit response.", 404);
 
   const now = Date.now();
@@ -80,7 +84,7 @@ export async function handleRawSearch(request, env) {
 
   try {
     const ready = await cachedTrainResponse(archive, kind, value, other);
-    if (ready !== null) return rawResponse(ready);
+    if (canReuse(ready)) return rawResponse(ready.raw_response);
     const result = await lookupRailKit({
       key, env, captureRaw: true, developmentKey: request.headers.get(DEVELOPMENT_KEY_HEADER)
     }, kind, value, other);

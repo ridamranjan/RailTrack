@@ -39,7 +39,7 @@ internal class RawRailwaySearch(
     private val api: RailTrackApi = RailTrackApi(),
     private val clock: Clock = Clock.systemUTC()
 ) {
-    suspend fun train(number: String): RawRailwayResult {
+    suspend fun train(number: String, refreshLive: Boolean = false): RawRailwayResult {
         val info = load("info-$number", accepts = {
             it.optJSONObject("trainInfo")?.optString("train_no") == number
         }) { refresh -> api.rawTrainInfo(number, refresh) }
@@ -58,9 +58,9 @@ internal class RawRailwaySearch(
             )
         }
         return try {
-            val live = load("track-$number", accepts = {
+            val live = load("track-$number", force = refreshLive, accepts = {
                 it.optString("trainNo") == number && reportDate(it.optString("date")) == date
-            }) { refresh -> api.rawTrainRun(number, date, refresh) }
+            }) { refresh -> api.rawTrainRun(number, date, refresh, force = refreshLive) }
             RawRailwayResult(info = info, live = live, originDate = date)
         } catch (error: IOException) {
             RawRailwayResult(info = info, originDate = date, note = error.message)
@@ -74,19 +74,22 @@ internal class RawRailwaySearch(
 
     private suspend fun load(
         key: String,
+        force: Boolean = false,
         accepts: ((JSONObject) -> Boolean)? = null,
         request: suspend (refresh: Boolean) -> RailTrackApiResponse
     ): String = withContext(Dispatchers.IO) {
         val file = AtomicFile(File(storage, "$key.json"))
-        val local = try {
-            file.readFully().toString(Charsets.UTF_8)
-        } catch (_: IOException) {
-            null
+        if (!force) {
+            val local = try {
+                file.readFully().toString(Charsets.UTF_8)
+            } catch (_: IOException) {
+                null
+            }
+            if (local != null && valid(local, accepts)) return@withContext local
         }
-        if (local != null && valid(local, accepts)) return@withContext local
 
-        var result = request(false)
-        if (result.statusCode == 404) {
+        var result = request(force)
+        if (!force && result.statusCode == 404) {
             result = request(true)
             if (result.statusCode == 429 && result.retryAfterSeconds == 2L) {
                 repeat(3) {

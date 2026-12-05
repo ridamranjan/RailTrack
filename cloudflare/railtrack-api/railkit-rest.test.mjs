@@ -257,3 +257,48 @@ test("raw station-pair lookup reads D1 first and stores the unchanged RailKit re
   assert.equal(fetchCalls.mock.callCount(), 1);
   assert.equal(sql.prepare('SELECT raw_response FROM "train-between"').get().raw_response, payload);
 });
+
+test("raw live refresh replaces a stale snapshot and reuses a report fetched within a minute", async t => {
+  const sql = new DatabaseSync(":memory:");
+  sql.exec(readFileSync(new URL("../train-map/schema.sql", import.meta.url), "utf8"));
+  const date = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format();
+  const snapshot = station => JSON.stringify({
+    success: true, data: { trainNo: "19037", date, currentStationCode: station, timeline: [] }
+  });
+  const previous = snapshot("NDLS");
+  const latest = snapshot("GZB");
+  sql.prepare('INSERT INTO "train-track" VALUES (?, ?, ?, ?)').run("19037", date, Date.now() - 61_000, previous);
+  const upstream = t.mock.method(globalThis, "fetch", async () => new Response(latest));
+  const env = {
+    ...trackEnvironment(),
+    RAILKIT_API_KEY: "test-key",
+    TRAIN_MAP_DB: {
+      prepare(statement) {
+        return {
+          bind(...args) {
+            return {
+              async first() { return sql.prepare(statement).get(...args); },
+              async run() { return sql.prepare(statement).run(...args); }
+            };
+          }
+        };
+      }
+    }
+  };
+  const path = "/v1/raw/runs/19037/" + date;
+  const get = () => new Request("https://railtrack.example" + path);
+  const refresh = () => request(path + "?refresh=1");
+  assert.equal(await (await worker.fetch(get(), env)).text(), previous);
+  assert.equal(await (await worker.fetch(request(path), env)).text(), previous);
+  assert.equal(upstream.mock.callCount(), 0);
+  assert.equal(await (await worker.fetch(refresh(), env)).text(), latest);
+  assert.equal(await (await worker.fetch(refresh(), env)).text(), latest);
+  assert.equal(await (await worker.fetch(get(), env)).text(), latest);
+  assert.equal(upstream.mock.callCount(), 1);
+  assert.equal(env.SHARED_QUOTA_DB.reservations.length, 1);
+
+  sql.prepare('UPDATE "train-track" SET fetched_at_ms = ?').run(Date.now() - 61_000);
+  upstream.mock.mockImplementation(async () => new Response(null, { status: 503 }));
+  assert.equal((await worker.fetch(refresh(), env)).status, 503);
+  assert.equal(await (await worker.fetch(get(), env)).text(), latest);
+});

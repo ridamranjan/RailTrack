@@ -22,8 +22,10 @@ internal class RailTrackApi(private val origin: String = RAILTRACK_API_ORIGIN) {
     suspend fun rawTrainInfo(number: String, refresh: Boolean): RailTrackApiResponse =
         request("v1/raw/trains/${trainNumber(number)}/info", refresh)
 
-    suspend fun rawTrainRun(number: String, date: LocalDate, refresh: Boolean): RailTrackApiResponse =
-        request("v1/raw/runs/${trainNumber(number)}/$date", refresh)
+    suspend fun rawTrainRun(number: String, date: LocalDate, refresh: Boolean, force: Boolean = false): RailTrackApiResponse {
+        val path = "v1/raw/runs/${trainNumber(number)}/$date"
+        return if (force) request(path, true, "refresh" to "1") else request(path, refresh)
+    }
 
     suspend fun rawTrainsBetween(from: String, to: String, refresh: Boolean): RailTrackApiResponse =
         request("v1/raw/trains/between", refresh, "from" to from, "to" to to)

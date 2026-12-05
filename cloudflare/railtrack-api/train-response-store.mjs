@@ -30,11 +30,11 @@ const SAVE_BETWEEN = `
 `;
 
 export async function cachedTrainResponse(db, kind, value, other) {
-  const query = kind === "schedule" ? 'SELECT raw_response FROM "train-info" WHERE train_number = ?'
-    : kind === "live" ? 'SELECT raw_response FROM "train-track" WHERE train_number = ? AND origin_date = ?'
-    : 'SELECT raw_response FROM "train-between" WHERE from_station = ? AND to_station = ?';
+  const query = kind === "schedule" ? 'SELECT raw_response, fetched_at_ms FROM "train-info" WHERE train_number = ?'
+    : kind === "live" ? 'SELECT raw_response, fetched_at_ms FROM "train-track" WHERE train_number = ? AND origin_date = ?'
+    : 'SELECT raw_response, fetched_at_ms FROM "train-between" WHERE from_station = ? AND to_station = ?';
   const keys = kind === "schedule" ? [value] : [value, other];
-  return (await db.prepare(query).bind(...keys).first())?.raw_response ?? null;
+  return (await db.prepare(query).bind(...keys).first()) ?? null;
 }
 
 export async function saveTrainResponse(db, kind, value, other, result) {

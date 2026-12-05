@@ -9,15 +9,22 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.second.railtrack.R
+import com.second.railtrack.data.railway.RawRailwayResult
+import com.second.railtrack.data.railway.RawRailwaySearch
 import com.second.railtrack.ui.theme.PnrAccentSurface
 import com.second.railtrack.ui.theme.RailTrackTheme
 import com.second.railtrack.ui.theme.ThemeText as Text
+import java.io.File
+import java.io.IOException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 
 @Composable
 fun HomeScreen(
@@ -26,12 +33,21 @@ fun HomeScreen(
 ) {
     val scheme = MaterialTheme.colorScheme
     val snackbarHostState = remember { SnackbarHostState() }
-    var showSearchFeedback by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val railwaySearch = remember(context) { RawRailwaySearch(File(context.noBackupFilesDir, "railway-responses")) }
+    val scope = rememberCoroutineScope()
+    var dialog by remember { mutableStateOf<RawSearchState?>(null) }
+    var searchJob by remember { mutableStateOf<Job?>(null) }
 
-    LaunchedEffect(showSearchFeedback) {
-        if (showSearchFeedback) {
-            snackbarHostState.showSnackbar("Train search results are coming soon.")
-            showSearchFeedback = false
+    fun search(title: String, lookup: suspend () -> RawRailwayResult) {
+        searchJob?.cancel()
+        dialog = RawSearchState(title)
+        searchJob = scope.launch {
+            dialog = try {
+                RawSearchState(title, result = lookup())
+            } catch (error: IOException) {
+                RawSearchState(title, error = error.message ?: "Railway search is temporarily unavailable.")
+            }
         }
     }
 
@@ -54,8 +70,19 @@ fun HomeScreen(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp)
         ) {
             item(key = "home_search") {
-                HomeSearch(onSearch = { showSearchFeedback = true })
+                HomeSearch(
+                    onTrainSearch = { number -> search("Train $number") { railwaySearch.train(number) } },
+                    onStationSearch = { from, to -> search("$from → $to") { railwaySearch.between(from, to) } },
+                    onInvalidSearch = { message -> scope.launch { snackbarHostState.showSnackbar(message) } }
+                )
             }
+        }
+    }
+
+    dialog?.let { state ->
+        RawSearchDialog(state) {
+            searchJob?.cancel()
+            dialog = null
         }
     }
 }

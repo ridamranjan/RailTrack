@@ -40,7 +40,11 @@ private const val HISTORY_KEY = "recent_searches"
 private enum class HomeSearchField { ORIGIN, DESTINATION, TRAIN }
 
 @Composable
-internal fun HomeSearch(onSearch: () -> Unit) {
+internal fun HomeSearch(
+    onTrainSearch: (String) -> Unit,
+    onStationSearch: (String, String) -> Unit,
+    onInvalidSearch: (String) -> Unit
+) {
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
     val preferences = remember(context) {
@@ -101,6 +105,28 @@ internal fun HomeSearch(onSearch: () -> Unit) {
     }
 
     fun submit(search: RecentSearch) {
+        val destination = search.destination
+        val from = if (destination != null) search.query.stationCode() else null
+        val to = destination?.stationCode()
+        val trainNumber = if (destination == null) {
+            (search.query.code ?: search.query.text).takeIf { it.matches(Regex("[0-9]{5}")) }
+        } else {
+            null
+        }
+        when {
+            destination == null && trainNumber == null -> {
+                onInvalidSearch("Choose a train from the suggestions or enter its five-digit number.")
+                return
+            }
+            destination != null && (from == null || to == null) -> {
+                onInvalidSearch("Choose both stations from the suggestions or enter their station codes.")
+                return
+            }
+            destination != null && from == to -> {
+                onInvalidSearch("Choose two different stations.")
+                return
+            }
+        }
         history = (listOf(search) + history.filterNot { it.matches(search) }).take(HISTORY_LIMIT)
         val entries = JSONArray()
         history.forEach { entry ->
@@ -114,7 +140,8 @@ internal fun HomeSearch(onSearch: () -> Unit) {
         }
         preferences.edit().putString(HISTORY_KEY, entries.toString()).apply()
         focusManager.clearFocus()
-        onSearch()
+        if (trainNumber != null) onTrainSearch(trainNumber)
+        else if (from != null && to != null) onStationSearch(from, to)
     }
 
     val colors = MaterialTheme.colorScheme
@@ -463,9 +490,11 @@ private data class SearchValue(val text: String, val code: String? = null) {
         get() = code?.let { "$text ($it)" } ?: text
 
     fun resolve(directory: RailwayDirectory?): SearchValue {
-        val entry = directory?.resolve(code ?: text)
+        val entry = directory?.resolve(code ?: text) ?: directory?.suggestions(text)?.singleOrNull()
         return if (entry == null) copy(text = text.trim()) else SearchValue(entry.name, entry.code)
     }
+
+    fun stationCode(): String? = (code ?: text).takeIf { it.matches(Regex("[A-Z0-9]{1,8}")) }
 
     fun matches(other: SearchValue): Boolean =
         if (code != null && other.code != null) code.equals(other.code, ignoreCase = true)
